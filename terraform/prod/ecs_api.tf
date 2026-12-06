@@ -123,7 +123,21 @@ resource "aws_ecs_service" "api" {
   # adding autoscaling) multiplies every limit by the task count — pair that
   # change with moving the limiter to a distributed/shared backend first.
   desired_count = 1
-  launch_type   = "FARGATE"
+
+  # Fargate Spot, like tei: ~70% cheaper. A Spot reclaim gives a 2-minute warning,
+  # then ECS launches a replacement — with desired_count = 1 that's a brief outage,
+  # and the in-process rate-limit buckets reset. Acceptable for current traffic.
+  #
+  # Switched in place via `aws ecs update-service --capacity-provider-strategy` BEFORE
+  # this change was applied. Terraform would otherwise REPLACE the service (launch_type
+  # → capacity_provider_strategy forces new), and a re-created service starts on
+  # aws_ecs_task_definition.api.arn — the bootstrap revision in state, not the live one
+  # the app pipeline registered (ignore_changes only covers updates). Any future change
+  # that forces replacement needs the same treatment.
+  capacity_provider_strategy {
+    capacity_provider = "FARGATE_SPOT"
+    weight            = 1
+  }
 
   network_configuration {
     subnets          = aws_subnet.public[*].id

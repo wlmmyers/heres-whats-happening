@@ -8,6 +8,6 @@ aws_region               = "us-east-1"
 app_name_prefix          = "hwh"
 alert_email              = "wlmmyers@gmail.com"
 ticketmaster_city        = "Seattle"
-db_instance_class        = "db.t4g.small"
+db_instance_class        = "db.t4g.micro"
 db_backup_retention_days = 7
 ingest_workers           = 4

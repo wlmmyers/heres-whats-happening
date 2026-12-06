@@ -1,9 +1,12 @@
 resource "aws_ecs_cluster" "main" {
   name = "${var.app_name_prefix}-cluster"
 
+  # Disabled to save ~$18/mo: Container Insights publishes ~60 billed custom
+  # metrics. No alarm reads the ECS/ContainerInsights namespace; the free
+  # AWS/ECS service-level CPU/memory metrics remain.
   setting {
     name  = "containerInsights"
-    value = "enabled"
+    value = "disabled"
   }
 }
 
